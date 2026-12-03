@@ -11,6 +11,7 @@ label ramon_route.scene_6_2:
     show guilherme at char_leftmost with dissolve
     show ramon at char_rightmost with dissolve
     narrador "Chegando na cafeteria, foi fácil encontrar o Ramón."
+    $ sum_relationship("ramon", 20)
     narrador "Nossa conversa se destacou em perfis psicológicos, o que me fez levantar o assunto sobre o aluno desaparecido."
     narrador "Ramón estava com o notebook aberto onde posters mostravam matérias sobre ele."
     g "Conseguiu terminar o que precisava com o livro? Não era para se sentir pressionado."

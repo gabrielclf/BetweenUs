@@ -9,6 +9,8 @@ label juliano_route.scene_6_1:
     #(Campus, Guilherme e Juliano)
     scene bg uneb_dcv with fade
     show guilherme at char_center with dissolve
+    $ sum_relationship("juliano", 20)
+    
     narrador "Não vi motivos para descartar o convite do Juliano então o segui para ajudar com a proposta."
     narrador "Não havia me atentado que era realmente um assunto que estava a todo vapor entre os alunos e aparentemente todo corpo docente."
     narrador "Enquanto caminhávamos eu o escutava falar que existia um boato sobre o veterano desaparecido, algo como um desentendimento com um outro rapaz da educação física..."

@@ -11,10 +11,10 @@ init -1 python:
 
     def Phone_ReceiveSound(event, interact=True, **kwargs):
         if event == "show_done":
-            renpy.sound.play("audio/ReceiveText.ogg")
+            renpy.sound.play("audio/sfx/ReceiveText.ogg")
     def Phone_SendSound(event, interact=True, **kwargs):
         if event == "show_done":
-            renpy.sound.play("audio/SendText.ogg")
+            renpy.sound.play("audio/sfx/SendText.ogg")
     def Phone_CircleIcon(path, size=95):
         return AlphaMask(
             Transform(path, fit="cover", xysize=(size, size)),

@@ -7,6 +7,7 @@ label diego_route.scene_6_3:
     narrador "Consegui chegar no ponto de encontro com cinco minutos de antecedência. Diego já estava lá."
 
     show diego at char_rightmost with dissolve
+    $ sum_relationship("diego", 20)
     d "E aí? Pô, mó pontual!"
 
     scene bg car with fade

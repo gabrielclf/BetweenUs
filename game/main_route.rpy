@@ -2,10 +2,16 @@ label main_route.scene_1:
     ## CENA 1: Boatos de sumiço de um veterano de Jogos Digitais
     scene bg classroom with fade
 
-    "Amigo 1" "Você se lembra do Jhonatas?"
-    "Amigo 2" "Lembro, sim... A última vez que vi ele foi numa calourada. Depois desse evento, nunca mais..."
-    "Amigo 1" "Eu ouvi dizer que a polícia está procurando feito louca, mas até agora nada."
-    "Amigo 2" "Fico pensando na família dele... Devem estar arrasados."
+    # Isso vai ser meio chato, mas lá vamos nós...
+
+    $ sec_name = "Amigo 1"
+    sec "Você se lembra do Jhonatas?"
+    $ sec_name = "Amigo 2"
+    sec "Lembro, sim... A última vez que vi ele foi numa calourada. Depois desse evento, nunca mais..."
+    $ sec_name = "Amigo 1"
+    sec "Eu ouvi dizer que a polícia está procurando feito louca, mas até agora nada."
+    $ sec_name = "Amigo 2"
+    sec "Fico pensando na família dele... Devem estar arrasados."
 
     "..."
 
@@ -13,13 +19,16 @@ label main_route.scene_2:
     ## CENA 2: Carona e chegada no campus
     scene bg gui_room with fade
 
-    "*Trimmmm!*"
-    show guilherme at char_leftmost with dissolve
+    play sound sfx_AlarmClock
+    narrador "*Trimmmm!*"
+    show guilherme pajamas_sleepy at char_leftmost with dissolve
+    stop sound fadeout 0.2
     g "Poxa, queria mais 5 minutos..."
     $ sec_name = "Mãe"
     sec "Gui! Está na hora e o café tá pronto!"
-    g "Caralho! Já deu o horário!"
+    g "Caralho, já deu o horário..."
     sec "Não vou conseguir te dar carona hoje, então falei com a Ana e o Diego vai passar aqui pra te buscar."
+    show guilherme pajamas_tired
     g "Ah, tá certo... Mas tem muitos anos que não converso com ele. Pode ser estranho..."
 
     scene bg house_outside with fade
@@ -32,22 +41,50 @@ label main_route.scene_2:
     scene bg car with fade
 
     show guilherme at char_leftmost
-    show diego at char_rightmost
+    show diego serious at char_rightmost
     with dissolve
+    play music amb_CarInterior loop fadein 0.5
     g "Bom dia, Diego! E aí, como tá?"
     d "É né... Cumprindo minhas obrigações."
+    show guilherme sad
     g "{=pensamento}\"Puts, podia ter ido andando.\""
+    show guilherme smiling
     g "Ahh, qual curso que você tá fazendo mesmo?"
-    narrador "Vejo guilherme suspirar."
+    narrador "Vejo Diego suspirar."
     d "Ah, Educação Física. Já tô no 5° semestre."
-    g "Ah, você tá bem adiantado, né?"
-    d "Não, pô! Tô na metade ainda."
-    g "{=pensamento}\"Meu deus, onde minha mãe me meteu?...\""
-    narrador "Seguiu um momento de silêncio constrangedor... Então achei que seria uma boa ligar o rádio."
+
+    menu:
+        extend " "
+        "Ah, você tá bem adiantado, né?":
+            d "Não, pô! Tô na metade ainda."
+            g "Ahhh, entendi."
+
+        "Nossa, achei que você já tava quase terminando o curso":
+            d "Pô, que esculacho."
+            show guilherme worried
+            g "Ah, não foi isso que eu quis dizer..."
+            show guilherme sad
+            g "{=pensamento}\"Era melhor eu ter ficado calado...\""
+            $ sum_relationship("diego", -10)
+            show guilherme serious
+
+        "Massa! Logo mais tá terminando":
+            show diego smiling
+            d "Ah, espero que sim! O tempo passa rápido, você vai ver."
+            show guilherme smiling
+            g "Que bom! Você já tem planos pra depois da faculdade?"
+            d "Sim! Inicialmente quero ser instrutor num clube aqui perto de casa, depois pretendo abrir o meu próprio."
+            g "Nossa, que legal!"
+            $ sum_relationship("diego", 10)
+
+    narrador "Seguiu um momento de silêncio constrangedor... Então achei que seria uma boa ligar a rádio."
+    show diego smiling
+    show guilherme smiling
     narrador "Acho que o clima melhorou, Diego ficou animado e começou a falar sobre como aquela era uma das suas músicas favoritas."
     narrador "Percebi que a viagem não seria tão ruim assim."
     narrador "Quando chegamos na faculdade eu já sabia dois dos porquês dele gostar de \"Florence and the Machine\"."
     d "Ah, boa aula! Às 16h a gente se encontra aqui pra voltar."
+    stop music fadeout 1
 
 label main_route.scene_3:
     ## CENA 3: Final da Aula de Roteiro, indicação de bibliografia
@@ -65,6 +102,8 @@ label main_route.scene_3:
         zoom 0.6
     with dissolve
 
+    play music amb_Classroom loop fadein 0.5
+
     caio "Certinho, minha gente? Terminamos por hoje."
     caio "Ah, Guilherme, você tinha pedido a bibliografia sobre arquétipos e tá aqui!"
     caio "Você pode usar o livro \"O Homem e seus Símbolos\" de Carl Jung, ou \"A Jornada do Herói\" de Joseph Campbell."
@@ -77,6 +116,7 @@ label main_route.scene_3:
             ease 0.2 yalign 1.0
 
     g "Ah! Professor! Muito obrigado! Vou lá agora mesmo."
+    stop music fadeout 0.9
 
 label main_route.scene_4:
     ## Scripts
@@ -115,59 +155,117 @@ label main_route.scene_4:
     ## CENA 4: Biblioteca, Livro
     scene bg library with fade
 
+    play music amb_ClassesHall loop fadein 0.5
+
     show guilherme at char_leftmost, esbarra_guilherme_1 with dissolve
     g "{=pensamento}\"Considerar que o livro que preciso está na sessão de psicologia me tirou uma risadinha.\""
     show guilherme at char_leftmost, esbarra_guilherme_2
-    g "{=pensamento}\"Veja bem, quando que pensam que, para criar algo como o Mario Kart eu precisaria ter a noção mínima de como isso impactaria na mente de alguém? É realmente um…\""
+    g "{=pensamento}\"Veja bem, quando que pensaram que para criar algo como o Mario Kart eu precisaria ter a noção mínima de como isso impactaria na mente de alguém? É realmente um…\""
 
-    show ramon at char_rightmost, entrada_ramon
+    show ramon serious at char_rightmost, entrada_ramon
     $ renpy.pause(0.6, hard=True)
     
     show guilherme at char_leftmost, recuo_guilherme
     show ramon at char_rightmost, recuo_ramon
     with hpunch
 
+    show guilherme scared
+    show ramon disoriented
     narrador "{=grito}*BAM!*"
 
     g "Ahn?"
+    show ramon stressed
     r "Merda!"
+    show guilherme serious
     g "Desculpa..."
+    show guilherme worried
     narrador "Foi a única coisa que consegui pronunciar enquanto olhava o rapaz, não me lembro dele, mas agora claramente não me esqueceria..."
     narrador "Embora seu claro descontentamento tenha me feito desviar os olhos, e no chão, por alguma ironia do destino, estava o livro que eu precisava..."
     narrador "Me abaixei para pegar."
+    show guilherme serious
+    show ramon serious
     r "Obrigado...?"
+    show guilherme smiling
     g "Eu estava procurando exatamente esse livro!"
     r "E eu com isso? Esse é o único exemplar e eu peguei."
-    g "Só tem esse?!"
-    r "Foi o que eu disse. Você não é de Psicologia, é?"
+
+    menu:
+        extend " "
+
+        "Só tem esse?!":
+            r "Foi o que eu disse."
+            show guilherme serious
+            g "Ah..."
+
+        "Ah... Beleza então, pode ficar.":
+            r "Ótimo."
+            r "Você pode acompanhar no site da biblioteca se o livro tá disponível ou não."
+            g "Ah, não sabia. Vou ficar de olho nisso."
+            $ sum_relationship("ramon", 5)
+
+        "Acho que eu preciso mais que você!":
+            show ramon stressed
+            r "Que parte você não entendeu que só tem um livro e eu peguei ele?"
+            show guilherme serious
+            g "Nossa, que grosseria!"
+            r "..."
+            $ sum_relationship("ramon", -5)
+
+    show ramon serious
+    r "Você não é de Psicologia, é?"
+    show guilherme smiling
     g "Não, eu sou de Jogos Digitais!"
     r "Jogos Digitais? Eu nem sabia que isso era um curso. Pra que matéria você vai usar o livro de Jung?"
     g "Pra matéria de Roteiro e Storyboard. Estamos estudando arquétipos pra criação de personagens."
     r "Ahhh... Faz sentido. Parece interessante."
     g "Você é de Psicologia? Vi a guitarra e imaginei que seria do curso de música..."
     r "Sim, eu gosto de unir as duas coisas. Olha, eu preciso do livro agora pra uma avaliação. Mas posso te entregar no final da tarde. Me passa teu contato."
+    stop music fadeout 0.9
 
 label main_route.scene_5:
     ## CENA 5: Passeio pelo Campus
 
     scene bg uneb_dcv with fade
 
-    show guilherme at char_leftmost with dissolve
+    show guilherme smiling at char_leftmost with dissolve
 
     g "{=pensamento}\"A volta às aulas traz sempre uma energia de \'tudo é possível\', as pessoas conversando, namorados se abraçando e o grupo das líderes de torcida parecendo que nunca havia tirado férias. É divertido, até mesmo espirituoso...\""
     narrador "Sentar me parecia uma boa ideia, até escutar um chamado. Poderia ser comigo ou não."
     narrador "O rapaz em questão vinha em minha direção, mas foi parado por umas duas pessoas no meio do caminho até finalmente chegar perto."
 
-    show juliano at char_rightmost with dissolve
+    show juliano smiling at char_rightmost with dissolve
     narrador "O sorriso em meu rosto era o claro convite de que ele poderia falar."
 
+    show juliano holding_glasses_smiling
     j "Calouro? Acho que nunca te vi no campus."
     g "Sim, sou calouro no curso de Jogos Digitais!"
     j "Que tudo! Como funciona? Vocês fazem jogos tipo... O daquele menino com a espada?"
     g "Sim! Exatamente isso aí e um pouco mais. E você faz o quê?"
+    show juliano smiling
     j "Eu sou de Publicidade e Propaganda, sou host do Jornal Universiário, já ouviu?"
-    g "Ahh... Ainda não."
-    j "Você precisa escutar! Gostei de você. Posso te levar pra conhecer nossa sede mais tarde, vai que você tem algo a acrescentar sobre jogos na nossa pauta..."
+
+    menu:
+        extend " "
+
+        "Eu não curto muito esse tipo de rádio":
+            show juliano serious
+            j "Nossa... Mas você já deu uma chance pelo menos?"
+            g "Não, não parei pra escutar ainda."
+            $ sum_relationship("juliano", -10)
+
+        "Ahh... Ainda não. Mas parece interessante!":
+            j "Ah, você vai ter tempo, temos alguns quadros bem legais!"
+            g "Posso escutar depois!"
+            $ sum_relationship("juliano", 10)
+
+        "Não, acabei de chegar aqui no campus, é o meu primeiro dia.":
+            j "Ah, faz sentido."
+
+    show juliano smiling
+    if relationships["juliano"] <= 10:
+        j "Precisa escutar! Posso te levar pra conhecer nossa sede mais tarde, vai que você tem algo a acrescentar sobre jogos na nossa pauta..."
+    else:
+        j "Precisa escutar! Gostei de você. Posso te levar pra conhecer nossa sede mais tarde, vai que você tem algo a acrescentar sobre jogos na nossa pauta..."
     g "Ah, eu ia adorar! A propósito, meu nome é Guilherme."
     j "Prazer, Guilherme! Eu me chamo Juliano."
     narrador "Seguir caminhando com o Juliano me deu ideia de como me localizar melhor no lugar, ele apontava os prédios e dizia onde eu poderia encontrar as coisas, de sala de impressão a café gratuito..."

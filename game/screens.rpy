@@ -81,6 +81,11 @@ style frame:
 ## In-game screens
 ################################################################################
 
+screen ctc(arg=None):
+    zorder 100
+
+    if arg is not None:
+        add arg at arrow_bob
 
 ## Say screen ##################################################################
 ##
@@ -95,23 +100,28 @@ style frame:
 ##
 ## https://www.renpy.org/doc/html/screen_special.html#say
 
-screen say(who, what):
+screen say(who, what, dialogue_bg=None):
+
+    if dialogue_bg is not None:
+        add dialogue_bg
+    else:
+        add textbox_color("#ffffff")
 
     window:
         id "window"
+        background None
 
         if who is not None:
 
             window:
                 id "namebox"
                 style "namebox"
+                background None
+
                 text who id "who"
 
         text what id "what"
 
-
-    ## If there's a side image, display it above the text. Do not display on the
-    ## phone variant - there's no room.
     if not renpy.variant("small"):
         add SideImage() xalign 0.0 yalign 1.0
 
@@ -144,13 +154,13 @@ style namebox:
     ypos gui.name_ypos
     ysize gui.namebox_height
 
-    background Frame("gui/namebox.png", gui.namebox_borders, tile=gui.namebox_tile, xalign=gui.name_xalign)
     padding gui.namebox_borders.padding
 
 style say_label:
     properties gui.text_properties("name", accent=True)
     xalign gui.name_xalign
     yalign 0.5
+    bold True
 
 style say_dialogue:
     properties gui.text_properties("dialogue")
@@ -225,6 +235,7 @@ style choice_vbox:
 
 style choice_button is default:
     properties gui.button_properties("choice_button")
+    hover_background Transform(Frame("gui/button/choice_idle_background.png", 20, 10, 20, 10), matrixcolor=TintMatrix(gui.accent_color))
 
 style choice_button_text is default:
     properties gui.text_properties("choice_button")
@@ -253,7 +264,7 @@ screen quick_menu():
             textbutton _("Save") action ShowMenu('save')
             textbutton _("Q.Save") action QuickSave()
             textbutton _("Q.Load") action QuickLoad()
-            textbutton _("Prefs") action ShowMenu('preferences')
+            textbutton _("Config.") action ShowMenu('preferences')
 
 
 ## This code ensures that the quick_menu screen is displayed in-game, whenever
@@ -269,7 +280,7 @@ style quick_button_text is button_text
 
 style quick_menu:
     xalign 0.5
-    yalign 1.0
+    yalign 0.969
 
 style quick_button:
     properties gui.button_properties("quick_button")
@@ -298,40 +309,50 @@ screen navigation():
         spacing gui.navigation_spacing
 
         if main_menu:
-
-            textbutton _("Start") action Start()
+            use menu_button(_("Start"), Start())
 
         else:
+            use menu_button(_("History"), ShowMenu("history"))
+            use menu_button(_("Save"), ShowMenu("save"))
 
-            textbutton _("History") action ShowMenu("history")
+        use menu_button(_("Load"), ShowMenu("load"))
 
-            textbutton _("Save") action ShowMenu("save")
-
-        textbutton _("Load") action ShowMenu("load")
-
-        textbutton _("Preferences") action ShowMenu("preferences")
+        use menu_button(_("Configurations"), ShowMenu("preferences"))
 
         if _in_replay:
-
-            textbutton _("End Replay") action EndReplay(confirm=True)
+            use menu_button(_("End Replay"), EndReplay(confirm=True))
 
         elif not main_menu:
+            use menu_button(_("Main Menu"), MainMenu())
 
-            textbutton _("Main Menu") action MainMenu()
-
-        textbutton _("About") action ShowMenu("about")
-
-        if renpy.variant("pc") or (renpy.variant("web") and not renpy.variant("mobile")):
-
-            ## Help isn't necessary or relevant to mobile devices.
-            textbutton _("Help") action ShowMenu("help")
+        use menu_button(_("About"), ShowMenu("about"))
 
         if renpy.variant("pc"):
-
             ## The quit button is banned on iOS and unnecessary on Android and
             ## Web.
-            textbutton _("Quit") action Quit(confirm=not main_menu)
+            use menu_button(_("Quit"), Quit(confirm=not main_menu))
 
+screen menu_button(_text, _action, _xalign=0):
+    fixed:
+        xysize (368, 65)
+        xalign _xalign
+        button:
+            xysize (368, 65)
+            align (0.5, 0.5)
+            background "gui/button/menu_button_large.png"
+            focus_mask True
+            at menu_button_effect
+
+            action _action
+
+            text _text style "menu_button_text":
+                align (0.5, 0.5)
+
+style menu_button_text:
+    font "CormorantGaramond.ttf"
+    size 45
+    bold True
+    color "#ffffff"
 
 style navigation_button is gui_button
 style navigation_button_text is gui_button_text
@@ -343,12 +364,93 @@ style navigation_button:
 style navigation_button_text:
     properties gui.text_properties("navigation_button")
 
+transform menu_button_effect:
+    # Estado inicial quando o botão aparece
+    zoom 0.95
+    matrixcolor BrightnessMatrix(0.0)
+
+    # Quando o mouse passa por cima
+    on hover:
+        ease 0.10 zoom 1.0 matrixcolor BrightnessMatrix(0.2)
+
+    # Quando o mouse sai de cima
+    on idle:
+        ease 0.10 zoom 0.95 matrixcolor BrightnessMatrix(0.0)
+
+    on selected_idle:
+        zoom 0.95 matrixcolor BrightnessMatrix(-0.2)
+
+    on selected_hover:
+        zoom 0.95 matrixcolor BrightnessMatrix(-0.2)
 
 ## Main Menu screen ############################################################
 ##
 ## Used to display the main menu when Ren'Py starts.
 ##
 ## https://www.renpy.org/doc/html/screen_special.html#main-menu
+
+screen main_menu_button_1(_text, _action):
+    fixed:
+        xysize (222, 212)
+        button:
+            xysize (222, 212)
+            align (0.5, 0.5)
+            background "gui/button/heart_button_1.png"
+            focus_mask True
+            at heart_button_effect
+
+            action _action
+
+            text _text style "main_menu_button_text":
+                align (0.5, 0.45)
+
+screen main_menu_button_2(_text, _action):
+    fixed:
+        xysize (220, 218)
+        button:
+            background "gui/button/heart_button_2.png"
+            xysize (220, 218)
+            align (0.5, 0.5)
+            focus_mask True
+            at heart_button_effect
+
+            action _action
+
+            text _text style "main_menu_button_text":
+                align (0.5, 0.45)
+
+transform heart_button_effect:
+    # Estado inicial quando o botão aparece
+    zoom 0.95
+    matrixcolor BrightnessMatrix(0.0)
+
+    # Quando o mouse passa por cima
+    on hover:
+        ease 0.10 zoom 1.0 matrixcolor BrightnessMatrix(0.2)
+
+    # Quando o mouse sai de cima
+    on idle:
+        ease 0.10 zoom 0.95 matrixcolor BrightnessMatrix(0.0)
+
+style main_menu_button_text:
+    font "CormorantGaramond.ttf"
+    size 38
+    bold True
+    color "#ffffff"
+
+screen main_menu_navigation():
+    vbox:
+        spacing -7
+
+        use main_menu_button_1(_("PLAY"), Start())
+        use main_menu_button_2(_("LOAD"), ShowMenu("load"))
+        use main_menu_button_1(_("CONFIG."), ShowMenu("preferences"))
+        use main_menu_button_2(_("ABOUT"), ShowMenu("about"))
+        
+        if renpy.variant("pc"):
+            ## The quit button is banned on iOS and unnecessary on Android and
+            ## Web.
+            use main_menu_button_1(_("QUIT"), Quit(confirm=not main_menu))
 
 screen main_menu():
 
@@ -357,25 +459,11 @@ screen main_menu():
 
     add gui.main_menu_background
 
-    ## This empty frame darkens the main menu.
-    frame:
-        style "main_menu_frame"
+    vbox style "main_menu_vbox":
+        use main_menu_navigation
+    
 
-    ## The use statement includes another screen inside this one. The actual
-    ## contents of the main menu are in the navigation screen.
-    use navigation
-
-    if gui.show_name:
-
-        vbox:
-            style "main_menu_vbox"
-
-            text "[config.name!t]":
-                style "main_menu_title"
-
-            text "[config.version]":
-                style "main_menu_version"
-
+    
 
 style main_menu_frame is empty
 style main_menu_vbox is vbox
@@ -391,10 +479,9 @@ style main_menu_frame:
 
 style main_menu_vbox:
     xalign 1.0
-    xoffset -30
+    yalign 0.5
+    xoffset -170
     xmaximum 1200
-    yalign 1.0
-    yoffset -30
 
 style main_menu_text:
     properties gui.text_properties("main_menu", accent=True)
@@ -421,12 +508,14 @@ style main_menu_version:
 
 screen game_menu(title, scroll=None, yinitial=0.0, spacing=0):
 
-    style_prefix "game_menu"
-
-    if main_menu:
-        add gui.main_menu_background
-    else:
-        add gui.game_menu_background
+    if renpy.get_screen("load") or renpy.get_screen("save"):
+        add gui.save_load_background
+    elif renpy.get_screen("preferences"):
+        add gui.preferences_background
+    elif renpy.get_screen("about"):
+        add gui.about_background
+    elif renpy.get_screen("history"):
+        add gui.history_background
 
     frame:
         style "game_menu_outer_frame"
@@ -441,7 +530,6 @@ screen game_menu(title, scroll=None, yinitial=0.0, spacing=0):
                 style "game_menu_content_frame"
 
                 if scroll == "viewport":
-
                     viewport:
                         yinitial yinitial
                         scrollbars "vertical"
@@ -457,7 +545,6 @@ screen game_menu(title, scroll=None, yinitial=0.0, spacing=0):
                             transclude
 
                 elif scroll == "vpgrid":
-
                     vpgrid:
                         cols 1
                         yinitial yinitial
@@ -472,6 +559,7 @@ screen game_menu(title, scroll=None, yinitial=0.0, spacing=0):
                         spacing spacing
 
                         transclude
+                        
 
                 else:
 
@@ -479,16 +567,61 @@ screen game_menu(title, scroll=None, yinitial=0.0, spacing=0):
 
     use navigation
 
-    textbutton _("Return"):
-        style "return_button"
+    use return_button
 
-        action Return()
-
-    label title
+    text title style "game_menu_title"
 
     if main_menu:
         key "game_menu" action ShowMenu("main_menu")
 
+screen return_button:
+    fixed:
+        xysize (304, 85)
+        pos (1545, 70)
+        button:
+            align (0.5, 0.5)
+            xysize (304, 85)
+            background "gui/button/return_button.png"
+            focus_mask True
+            at heart_button_effect
+
+            action Return()
+
+            text _("Return") style "return_button_text":
+                align (0.78, 0.1)
+
+style return_button_text:
+    font "CormorantGaramond.ttf"
+    size 55
+    bold True
+    color "#ffffff"
+
+style game_menu_title:
+    font "fonts/CormorantGaramond.ttf"
+    size 100
+    bold True
+    color "#ffffff"
+    pos(110, 55)
+
+style vscrollbar:
+    # Largura da barra de rolagem em pixels
+    xsize 20
+    
+    # Imagem do trilho (fundo da barra)
+    # Use Frame(..., 0, 10) se a barra tiver pontas arredondadas para não distorcer ao esticar
+    base_bar Frame(Transform("images/gui/scrollbar/vertical_scrollbar.png", matrixcolor=TintMatrix("#c7c7c7")), gui.vscrollbar_borders)
+    
+    # Imagem do pino que desliza
+    thumb Frame(Transform("images/gui/scrollbar/vertical_scrollbar.png", matrixcolor=TintMatrix("#55050d")), gui.vscrollbar_borders)
+    hover_thumb Frame(Transform("images/gui/scrollbar/vertical_scrollbar.png", matrixcolor=TintMatrix("#6e1821")), gui.vscrollbar_borders)
+    
+    # Impede o trilho de ser cortado pelo pino (use metade da altura do pino se for redondo)
+    thumb_offset 10
+    top_gutter 10
+    bottom_gutter 10
+    
+    # Esconde a barra automaticamente se o conteúdo couber na tela sem precisar rolar
+    unscrollable "hide"
 
 style game_menu_outer_frame is empty
 style game_menu_navigation_frame is empty
@@ -497,25 +630,22 @@ style game_menu_viewport is gui_viewport
 style game_menu_side is gui_side
 style game_menu_scrollbar is gui_vscrollbar
 
-style game_menu_label is gui_label
 style game_menu_label_text is gui_label_text
 
 style return_button is navigation_button
 style return_button_text is navigation_button_text
 
 style game_menu_outer_frame:
-    bottom_padding 45
+    bottom_padding 43
     top_padding 180
-
-    background "gui/overlay/game_menu.png"
 
 style game_menu_navigation_frame:
     xsize 420
     yfill True
 
 style game_menu_content_frame:
-    left_margin 60
-    right_margin 30
+    left_margin 80
+    right_margin 57
     top_margin 15
 
 style game_menu_viewport:
@@ -526,10 +656,6 @@ style game_menu_vscrollbar:
 
 style game_menu_side:
     spacing 15
-
-style game_menu_label:
-    xpos 75
-    ysize 180
 
 style game_menu_label_text:
     size 75
@@ -556,25 +682,49 @@ screen about():
     ## This use statement includes the game_menu screen inside this one. The
     ## vbox child is then included inside the viewport inside the game_menu
     ## screen.
-    use game_menu(_("About"), scroll="viewport"):
-
-        style_prefix "about"
-
+    use game_menu(_("ABOUT")):
         vbox:
+            xoffset 135
+            yoffset -94
 
-            label "[config.name!t]"
-            text _("Version [config.version!t]\n")
+            hbox:
+                vbox:
+                    style_prefix "about"
 
-            ## gui.about is usually set in options.rpy.
-            if gui.about:
-                text "[gui.about!t]\n"
+                    text "[config.name!t]" style "about_title"
+                        
+                    text _("Version [config.version!t] · Made with {a=https://www.renpy.org/}Ren'Py{/a} [renpy.version_tuple[0]].[renpy.version_tuple[1]].[renpy.version_tuple[2]]"):
+                        bold True
 
-            text _("Made with {a=https://www.renpy.org/}Ren'Py{/a} [renpy.version_only].\n\n[renpy.license!t]")
+                    text _("Art") style "about_title":
+                        pos(110, 60)
+
+                    text _("Production") style "about_title":
+                        pos(113, 272)
+
+                    text _("Sound Design") style "about_title":
+                        pos(112, 385)
+
+                vbox:
+                    text _("Programming") style "about_title":
+                        pos(10, 176)
+
+                    text _("Scriptwriting &\nGame Design") style "about_title":
+                        pos(5, 345)
 
 
-style about_label is gui_label
+style about_text:
+    font "fonts/CormorantGaramond.ttf"
+    color "#ffffff"
+    size 41
+
+style about_title:
+    font "fonts/CormorantGaramond.ttf"
+    color "#883840"
+    bold True
+    size 53
+
 style about_label_text is gui_label_text
-style about_text is gui_text
 
 style about_label_text:
     size gui.label_text_size
@@ -593,14 +743,14 @@ screen save():
 
     tag menu
 
-    use file_slots(_("Save"))
+    use file_slots(_("SAVE GAME"))
 
 
 screen load():
 
     tag menu
 
-    use file_slots(_("Load"))
+    use file_slots(_("LOAD GAME"))
 
 
 screen file_slots(title):
@@ -632,9 +782,9 @@ screen file_slots(title):
                 style_prefix "slot"
 
                 xalign 0.5
-                yalign 0.5
+                yalign 0.45
 
-                spacing gui.slot_spacing
+                xspacing 15
 
                 for i in range(gui.file_slot_cols * gui.file_slot_rows):
 
@@ -660,14 +810,19 @@ screen file_slots(title):
                 style_prefix "page"
 
                 xalign 0.5
-                yalign 1.0
+                yalign 0.975
+
+                spacing 5
 
                 hbox:
                     xalign 0.5
 
                     spacing gui.page_spacing
 
-                    textbutton _("<") action FilePagePrevious()
+                    imagebutton:
+                        idle "gui/button/left_arrow.png"
+                        focus_mask True
+                        action FilePagePrevious()
                     key "save_page_prev" action FilePagePrevious()
 
                     if config.has_autosave:
@@ -679,19 +834,18 @@ screen file_slots(title):
                     ## range(1, 10) gives the numbers from 1 to 9.
                     for page in range(1, 10):
                         textbutton "[page]" action FilePage(page)
-
-                    textbutton _(">") action FilePageNext()
+                    
+                    imagebutton:
+                        idle "gui/button/right_arrow.png"
+                        focus_mask True
+                        action FilePageNext()
                     key "save_page_next" action FilePageNext()
 
                 if config.has_sync:
                     if CurrentScreenName() == "save":
-                        textbutton _("Upload Sync"):
-                            action UploadSync()
-                            xalign 0.5
+                        use menu_button(_("Upload Sync"), UploadSync(), 0.5)
                     else:
-                        textbutton _("Download Sync"):
-                            action DownloadSync()
-                            xalign 0.5
+                        use menu_button(_("Download Sync"), DownloadSync(), 0.5)
 
 
 style page_label is gui_label
@@ -706,11 +860,15 @@ style slot_name_text is slot_button_text
 
 style page_label:
     xpadding 75
-    ypadding 5
+    ypadding 27
     xalign 0.5
 
 style page_label_text:
     textalign 0.5
+    font "fonts/CormorantGaramond.ttf"
+    bold True
+    size 52
+    color "#ffffff"
     layout "subtitle"
     hover_color gui.hover_color
 
@@ -724,8 +882,12 @@ style slot_button:
     properties gui.button_properties("slot_button")
 
 style slot_button_text:
-    properties gui.text_properties("slot_button")
+    xalign 0.5
+    size 20
+    color "#ffffff"
 
+transform centerX:
+    xalign 0.5
 
 ## Preferences screen ##########################################################
 ##
@@ -738,82 +900,184 @@ screen preferences():
 
     tag menu
 
-    use game_menu(_("Preferences"), scroll="viewport"):
+    use game_menu(_("CONFIGURATIONS")):
 
-        vbox:
+        hbox:
+            offset (70, 30)
 
-            hbox:
-                box_wrap True
+            vbox:
+                hbox:
+                    box_wrap True
+                    spacing 120
 
-                if renpy.variant("pc") or renpy.variant("web"):
+                    if renpy.variant("pc") or renpy.variant("web"):
+                        vbox:
+                            text _("Display") style "pref_title"
+                            spacing 10
+
+                            vbox:
+                                spacing 15
+
+                                use radio_button(_("Window"), [Preference("display", "window"), SelectedIf(not preferences.fullscreen)])
+                                use radio_button(_("Fullscreen"), Preference("display", "fullscreen"))
 
                     vbox:
-                        style_prefix "radio"
-                        label _("Display")
-                        textbutton _("Window") action Preference("display", "window")
-                        textbutton _("Fullscreen") action Preference("display", "fullscreen")
+                        text _("Skip") style "pref_title"
+                        spacing 10
+
+                        vbox:
+                            spacing 15
+                            
+                            use radio_button(_("Unseen Text"), Preference("skip", "toggle"))
+                            use radio_button(_("After Choices"), Preference("after choices", "toggle"))
+                            use radio_button(_("Transitions"), InvertSelected(Preference("transitions", "toggle")))
+
+                    ## Additional vboxes of type "radio_pref" or "check_pref" can be
+                    ## added here, to add additional creator-defined preferences.
+
+                null height (4 * gui.pref_spacing)
 
                 vbox:
-                    style_prefix "check"
-                    label _("Skip")
-                    textbutton _("Unseen Text") action Preference("skip", "toggle")
-                    textbutton _("After Choices") action Preference("after choices", "toggle")
-                    textbutton _("Transitions") action InvertSelected(Preference("transitions", "toggle"))
+                    style_prefix "slider"
+                    box_wrap True
+                    offset (60, 0)
+                    spacing 45
 
-                ## Additional vboxes of type "radio_pref" or "check_pref" can be
-                ## added here, to add additional creator-defined preferences.
+                    vbox:
+                        text _("Text Speed") style "pref_title"
 
-            null height (4 * gui.pref_spacing)
+                        vbox:
+                            offset (70, 3)
+                            use slider(Preference("text speed"))
 
-            hbox:
+                    vbox:
+                        text _("Auto-Forward Time") style "pref_title"
+
+                        vbox:
+                            offset (70, 2)
+                            use slider(Preference("auto-forward time"))
+
+            vbox:
+                offset (45, 220)
                 style_prefix "slider"
                 box_wrap True
+                spacing 40
 
-                vbox:
-
-                    label _("Text Speed")
-
-                    bar value Preference("text speed")
-
-                    label _("Auto-Forward Time")
-
-                    bar value Preference("auto-forward time")
-
-                vbox:
-
-                    if config.has_music:
-                        label _("Music Volume")
+                if config.has_music:
+                    vbox:
+                        text _("Music Volume") style "pref_title"
 
                         hbox:
-                            bar value Preference("music volume")
+                            offset (85, 15)
+                            use slider(Preference("music volume"))
 
-                    if config.has_sound:
-
-                        label _("Sound Volume")
+                if config.has_sound:
+                    vbox:
+                        yoffset 10
+                        
+                        text _("Sound Volume") style "pref_title"
 
                         hbox:
-                            bar value Preference("sound volume")
+                            offset (85, 5)
+                            use slider(Preference("sound volume"))
 
                             if config.sample_sound:
                                 textbutton _("Test") action Play("sound", config.sample_sound)
 
-
-                    if config.has_voice:
-                        label _("Voice Volume")
+                ## Desativado
+                if config.has_voice:
+                    vbox:
+                        text _("Voice Volume") style "pref_title"
 
                         hbox:
-                            bar value Preference("voice volume")
+                            offset (85, 5)
+                            use slider(Preference("voice volume"))
 
                             if config.sample_voice:
                                 textbutton _("Test") action Play("voice", config.sample_voice)
 
-                    if config.has_music or config.has_sound or config.has_voice:
-                        null height gui.pref_spacing
+                if config.has_music or config.has_sound or config.has_voice:
+                    vbox:
+                        xoffset -20
+                        use radio_button(_("Mute All"), Preference("all mute", "toggle"))
 
-                        textbutton _("Mute All"):
-                            action Preference("all mute", "toggle")
-                            style "mute_all_button"
+screen radio_button(_text, _action):
+    # Descobre na hora se a ação deste botão está ativa (True ou False)
+    $ marcado = renpy.is_selected(_action)
 
+    button:
+        background None
+        padding (5, 2)
+        action _action
+        
+        hbox:
+            spacing 15
+            yalign 0.5
+
+            fixed:
+                xysize (51, 51)
+                yalign 0.5
+
+                # Troca a imagem explicitamente pelo estado real da opção
+                if marcado:
+                    add "images/gui/button/radio_selected_button.png" align (0.5, 0.5)
+                else:
+                    add "images/gui/button/radio_button.png" align (0.5, 0.5)
+
+            text _text style "radio_button_text":
+                yalign 0.5
+                at radio_button_text_effect
+
+screen slider(_value, _xysize=(436, 70)):
+    vbox:
+        yoffset 15
+        bar:
+            value _value
+
+            xysize _xysize
+
+            left_bar "images/gui/slider/left_horizontal_bar.png"
+            right_bar "images/gui/slider/right_horizontal_bar.png"
+
+            thumb "images/gui/slider/thumb.png"
+            thumb_align 0.5
+            thumb_offset 22
+            left_gutter 35
+            right_gutter 35
+            
+            at slider_effect
+        
+
+
+transform radio_button_text_effect:
+    # Estado inicial quando o botão aparece
+    matrixcolor TintMatrix("#ffffff")
+
+    # Quando o mouse passa por cima
+    on hover:
+        ease 0.10 matrixcolor TintMatrix(gui.accent_color)
+
+    # Quando o mouse sai de cima
+    on idle:
+        ease 0.10 matrixcolor TintMatrix("#ffffff")
+
+transform slider_effect:
+    # Estado inicial
+    matrixcolor BrightnessMatrix(0.0)
+
+    # Quando o mouse passa por cima
+    on hover:
+        ease 0.10 matrixcolor BrightnessMatrix(0.2)
+
+    # Quando o mouse sai de cima
+    on idle:
+        ease 0.10 matrixcolor BrightnessMatrix(0.0)
+
+style pref_title:
+    font "fonts/CormorantGaramond.ttf"
+    color "#ffffff"
+    bold True
+    size 47
 
 style pref_label is gui_label
 style pref_label_text is gui_label_text
@@ -854,12 +1118,12 @@ style pref_vbox:
 style radio_vbox:
     spacing gui.pref_button_spacing
 
-style radio_button:
-    properties gui.button_properties("radio_button")
-    foreground "gui/button/radio_[prefix_]foreground.png"
 
 style radio_button_text:
-    properties gui.text_properties("radio_button")
+    font "CormorantGaramond.ttf"
+    size 32
+    bold True
+    color "#ffffff"
 
 style check_vbox:
     spacing gui.pref_button_spacing
@@ -901,7 +1165,7 @@ screen history():
     ## Avoid predicting this screen, as it can be very large.
     predict False
 
-    use game_menu(_("History"), scroll=("vpgrid" if gui.history_height else "viewport"), yinitial=1.0, spacing=gui.history_spacing):
+    use game_menu(_("HISTORY"), scroll=("vpgrid" if gui.history_height else "viewport"), yinitial=1.0, spacing=gui.history_spacing):
 
         style_prefix "history"
 
@@ -968,6 +1232,7 @@ style history_text:
     min_width gui.history_text_width
     textalign gui.history_text_xalign
     layout ("subtitle" if gui.history_text_xalign else "tex")
+    color "#ffffff"
 
 style history_label:
     xfill True
@@ -1572,7 +1837,6 @@ style main_menu_frame:
 
 style game_menu_outer_frame:
     variant "small"
-    background "gui/phone/overlay/game_menu.png"
 
 style game_menu_navigation_frame:
     variant "small"
