@@ -51,6 +51,9 @@ init python:
         old_value = relationships[character]
 
         new_value = max(0, min(100, old_value + amount))
+        # Eu fiz no meme, mas seria interessante ter uma mecânica de relacionamento negativo.
+        # Ai a HUD do loveômetro ficaria com um coração quebrado e barra comecaria a encher ao contrário.
+        # new_value = old_value + amount
 
         relationships[character] = new_value
 
@@ -76,3 +79,23 @@ init python:
             return None
 
         return CHARACTER_RELATIONSHIPS[present[0]]
+
+    def get_highest_relationship(exclude=None):
+        exclude = exclude or []
+
+        candidates = {
+            character: score
+            for character, score in relationships.items()
+            if character not in exclude
+        }
+
+        if not candidates:
+            return None
+
+        character = max(candidates, key=candidates.get)
+
+        return {
+            "id": character,
+            **RELATIONSHIP_INFO[character],
+            "score": relationships[character]
+        }

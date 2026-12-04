@@ -130,8 +130,8 @@ layeredimage juliano:
         attribute no_glasses_stressed:
             "images/characters/juliano/juliano_no_glasses_stressed.png"
 
-        attribute scarred:
-            "images/characters/juliano/juliano_scarred.png"
+        attribute scared:
+            "images/characters/juliano/juliano_scared.png"
 
         attribute serious:
             "images/characters/juliano/juliano_serious.png"

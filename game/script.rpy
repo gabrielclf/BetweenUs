@@ -100,6 +100,9 @@ define sfx_DrawerOpening = "audio/sfx/DrawerOpening.mp3"
 
 ## Posicionamento dos personagens
 
+transform char_out_of_screen:
+    xoffset -1200
+
 transform char_leftmost:
     xalign 0.25
     xanchor 0.5

@@ -157,9 +157,9 @@ screen nvl_phonetext(dialogue):
                             justify False
 
                             if d.who == MC_Name:
-                                color "#FFF"
+                                color "#000"
                                 text_align 0.0
-                                xpos -580
+                                #xpos -580
                             else:
                                 color "#000"
                                 text_align 0.0
